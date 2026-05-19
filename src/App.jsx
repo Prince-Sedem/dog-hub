@@ -1,25 +1,53 @@
-import { useState } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Services from './components/Services'
-import Footer from './components/Footer'
-import Contact from './components/Contact'
-import './App.css'
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-function App() {
-  const [count, setCount] = useState(0)
+import Navbar from "./components/Navbar";
+import HeroList from "./pages/HeroList";
+import About from "./components/About";
+import Services from "./components/Services";
+import Footer from "./components/Footer";
+import Contact from "./components/Contact";
+import GallerySection from "./components/GallerySection";
+import ScrollToTop from "./components/ScrollToTop";
 
+import AvailableDogs from "./components/AvailableDogs";
+
+import "./App.css";
+import EmergencySupport from "./components/EmergencySupport";
+import BlogSection from "./components/BlogSection";
+import BookingSection from "./components/BookingSection";
+import Testimonials from "./components/Testimonials";
+
+function HomePage() {
   return (
     <>
-    <Navbar />
-    <Hero />
-    <Services />
-    <About />
-    <Contact />
-    <Footer />
+      <HeroList />
+      <Services />
+      <About />
+      <GallerySection />
+      <BlogSection />
+      <BookingSection />
+      <Contact />
+      <Testimonials />
+      <EmergencySupport />
     </>
-  )
+  );
 }
 
-export default App
+function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+
+      <Navbar />
+
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/available-dogs" element={<AvailableDogs />} />
+      </Routes>
+
+      <Footer />
+    </BrowserRouter>
+  );
+}
+
+export default App;

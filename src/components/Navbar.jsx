@@ -1,50 +1,85 @@
 import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [active, setActive] = useState("home");
   const [scrolled, setScrolled] = useState(false);
 
-  useEffect(function () {
-  function onScroll() {
-    const scrollY = window.scrollY;
-    const offset = 140; // navbar height
-    const scrollPosition = scrollY + offset;
+  const location = useLocation();
+  const navigate = useNavigate();
 
-    setScrolled(scrollY > 20);
+  useEffect(
+    function () {
+      function onScroll() {
+        const scrollY = window.scrollY;
+        const offset = 140;
+        const scrollPosition = scrollY + offset;
 
-    // 🔑 FIX: force Home when near top
-    if (scrollY < 100) {
-      setActive("home");
-      return;
-    }
+        setScrolled(scrollY > 20);
 
-    const sections = ["home", "services", "about", "contact"];
+        if (scrollY < 100) {
+          setActive("home");
+          return;
+        }
 
-    for (let i = sections.length - 1; i >= 0; i--) {
-      const section = document.getElementById(sections[i]);
-      if (!section) continue;
+        const sections = ["home", "services", "about", "contact"];
 
-      if (scrollPosition >= section.offsetTop) {
-        setActive(sections[i]);
-        break;
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const section = document.getElementById(sections[i]);
+
+          if (!section) continue;
+
+          if (scrollPosition >= section.offsetTop) {
+            setActive(sections[i]);
+            break;
+          }
+        }
       }
+
+      window.addEventListener("scroll", onScroll);
+      onScroll();
+
+      return function () {
+        window.removeEventListener("scroll", onScroll);
+      };
+    },
+    []
+  );
+
+  function handleNavigation(sectionId) {
+    // Already on homepage
+    if (location.pathname === "/") {
+      const section = document.getElementById(sectionId);
+
+      if (section) {
+        section.scrollIntoView({
+          behavior: "smooth",
+        });
+      }
+    } else {
+      // Navigate home first
+      navigate("/");
+
+      setTimeout(() => {
+        const section = document.getElementById(sectionId);
+
+        if (section) {
+          section.scrollIntoView({
+            behavior: "smooth",
+          });
+        }
+      }, 100);
     }
+
+    setIsOpen(false);
   }
 
-  window.addEventListener("scroll", onScroll);
-  onScroll(); // run on mount
-
-  return function () {
-    window.removeEventListener("scroll", onScroll);
-  };
-}, []);
-
   const links = [
-    { label: "Home", href: "#home", id: "home" },
-    { label: "Services", href: "#services", id: "services" },
-    { label: "About", href: "#about", id: "about" },
-    { label: "Contact", href: "#contact", id: "contact" },
+    { label: "Home", id: "home" },
+    { label: "Services", id: "services" },
+    { label: "About", id: "about" },
+    { label: "Contact", id: "contact" },
   ];
 
   return (
@@ -60,47 +95,48 @@ function Navbar() {
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-20">
         
         {/* Logo */}
-        <a href="#home">
+        <button onClick={() => handleNavigation("home")}>
           <img
             src="/images/Fedostar-logo.png"
             alt="Fedostar Logo"
             className="w-28 object-contain"
           />
-        </a>
+        </button>
 
         {/* Desktop Menu */}
-        <ul className="hidden md:flex space-x-8 font-medium">
+        <ul className="hidden md:flex space-x-8 font-medium items-center">
           {links.map(function (item) {
             const isActive = active === item.id;
 
             return (
               <li key={item.id} className="relative">
-                <a
-                  href={item.href}
-                  className={`transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400
+                <button
+                  onClick={() => handleNavigation(item.id)}
+                  className={`relative transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400
                     ${
                       isActive
-                        ? "text-blue-500"
-                        : "text-gray-700 hover:text-blue-400"
+                        ? "text-orange-500"
+                        : "text-gray-700 hover:text-orange-400"
                     }
                   `}
                 >
                   {item.label}
 
                   <span
-                    className={`absolute left-0 -bottom-1 h-0.5 bg-blue-400 transition-all duration-300
+                    className={`absolute left-0 -bottom-1 h-0.5 bg-orange-400 transition-all duration-300
                       ${isActive ? "w-full" : "w-0"}
                     `}
                   ></span>
-                </a>
+                </button>
               </li>
             );
           })}
+
         </ul>
 
         {/* Mobile Button */}
         <button
-          className="md:hidden p-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          className="md:hidden p-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400"
           onClick={function () {
             setIsOpen(!isOpen);
           }}
@@ -114,9 +150,17 @@ function Navbar() {
             viewBox="0 0 24 24"
           >
             {isOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
             ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             )}
           </svg>
         </button>
@@ -132,24 +176,32 @@ function Navbar() {
           {links.map(function (item) {
             return (
               <li key={item.id}>
-                <a
-                  href={item.href}
+                <button
+                  onClick={() => handleNavigation(item.id)}
                   className={`block text-lg transition
                     ${
                       active === item.id
-                        ? "text-blue-500"
-                        : "text-gray-700 hover:text-blue-400"
+                        ? "text-orange-500"
+                        : "text-gray-700 hover:text-orange-400"
                     }
                   `}
-                  onClick={function () {
-                    setIsOpen(false);
-                  }}
                 >
                   {item.label}
-                </a>
+                </button>
               </li>
             );
           })}
+
+          {/* Mobile Separate Page Link */}
+          <li>
+            <Link
+              to="/available-dogs"
+              className="block text-lg text-gray-700 hover:text-orange-400 transition"
+              onClick={() => setIsOpen(false)}
+            >
+              Available Dogs
+            </Link>
+          </li>
         </ul>
       </div>
     </nav>

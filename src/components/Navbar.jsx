@@ -97,9 +97,9 @@ function Navbar() {
         {/* Logo */}
         <button onClick={() => handleNavigation("home")}>
           <img
-            src="/images/Fedostar-logo.png"
+            src="/images/dog1.png"
             alt="Fedostar Logo"
-            className="w-28 object-contain"
+            className="w-13 object-contain rounded-full"
           />
         </button>
 

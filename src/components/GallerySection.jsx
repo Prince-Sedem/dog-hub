@@ -2,18 +2,20 @@ import { useState, useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
 
+
 export default function GallerySection() {
   const [selectedImage, setSelectedImage] = useState(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentImages, setCurrentImages] = useState([]);
 
+
   useEffect(() => {
-    AOS.init({
-      duration: 800,
-      once: true,
-      disable: "mobile",
-    });
-  }, []);
+  AOS.init({
+    duration: 1000,
+    once: false,
+    mirror: true,
+  });
+}, []);
 
   useEffect(() => {
     const handleKey = (e) => {
